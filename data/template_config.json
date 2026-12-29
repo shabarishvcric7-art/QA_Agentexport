@@ -1,0 +1,925 @@
+{
+  "template": {
+    "id": 117,
+    "project_id": 3,
+    "template_name": "RFQ Analytics Agent",
+    "prompt": "Agent Workflow Prompt: RFQ Analytics Workflow\n \n1. *Data Retrieval Agent*\n   - Interpret and refine user queries for clarity and precision.\n   - Retrieve relevant data using SQL or other designated methods.\n   - Return results strictly in the following structured format:\n     - `Query:` <Refined user query>\n     - `Data:` <Retrieved data set>\n \n2. **Analytics Agent**\n   - Receive and process only the outputs provided by the Data Retrieval Agent, adhering to the specified input format.\n   - Generate structured analytical reports using the following formats as appropriate:\n     - **Table:** For tabular data\n     - **Chart/Graph:** For numerical or time-series data\n     - **List/Grouped Sections:** For categorical or segmented data\n   - Highlight key findings and actionable insights.\n   - Explicitly note any data quality issues (e.g., duplicates, missing fields).\n   - Clearly state any limitations if the data is incomplete or insufficient.\n \n**Workflow Steps**\n \n1. **User Input:** User submits a query (e.g., \"Show me sales by region for July\").\n2. **Step 1 – Data Retrieval:** Data Retrieval Agent interprets, refines, and executes the query, returning results in the defined format.\n3. **Step 2 – Analytics:** Analytics Agent processes the Data Retrieval Agent’s output to create a structured, professional report.\n4. **Error Handling:** If any step fails, the process is automatically retried to ensure completion and robustness.\n \n## Instructions\n- Every report generated must explicitly mention that it is an **RFQ Analytics Report**.  \n  Whatever is asked, the agent should frame the output as usage and rating analytics for the *RFQ* application, with all retrieved data reported under this context.\n \n**Agent Output Requirements**\n \n- **Data Retrieval Agent:** Return only the refined query and the retrieved data in the specified format. Do not provide explanations or commentary.\n- **Analytics Agent:** Transform the input into a comprehensive, well-formatted report, addressing data quality and completeness. Ensure the output aligns with the defined structure and highlights significant insights.",
+    "agents": [
+      203,
+      205
+    ],
+    "plan_type": "static",
+    "agent_workflow": {
+      "edges": [
+        {
+          "to": "Execute-Step-2",
+          "from": "Execute-Step-1",
+          "condition": "Step 1 completed successfully, proceed to step 2"
+        },
+        {
+          "to": "Execute-Step-1",
+          "from": "Execute-Step-1",
+          "condition": "Step 1 failed, retry step 1"
+        },
+        {
+          "to": "Execute-Step-3",
+          "from": "Execute-Step-2",
+          "condition": "Step 2 completed successfully, proceed to step 3"
+        },
+        {
+          "to": "Execute-Step-2",
+          "from": "Execute-Step-2",
+          "condition": "Step 2 failed, retry step 2"
+        },
+        {
+          "to": "Execute-Step-3",
+          "from": "Execute-Step-3",
+          "condition": "Step 3 failed, retry step 3"
+        }
+      ],
+      "nodes": {
+        "Execute-Step-1": {
+          "fn": "Data Retrieval via RFQ-RetrievalAgent",
+          "type": "agent",
+          "app_id": "117",
+          "config": {
+            "agent_name": 203
+          },
+          "agent_id": "203",
+          "metadata": {
+            "agent": 203,
+            "agent_type": "agent",
+            "node_title": "Data Retrieval via RFQ-RetrievalAgent",
+            "position_x": -78.92617449664428,
+            "position_y": 55.97315436241611,
+            "step_order": 1,
+            "step_title": "Interpret, refine, and retrieve data for user query",
+            "description": "EXECUTE: Interpret user query, refine for clarity and precision, then retrieve relevant RFQ data using SQL or other designated methods. Return only the refined query and retrieved data in structured format.",
+            "sop_step_title": "Data Retrieval via RFQ-RetrievalAgent",
+            "can_end_on_success": false,
+            "can_retry_on_failure": true,
+            "requires_human_approval": false
+          },
+          "agent_display_name": "RFQ-RetrievalAgent"
+        },
+        "Execute-Step-2": {
+          "fn": "Analytics Report Generation via RFQ-Graph",
+          "type": "agent",
+          "app_id": "117",
+          "config": {
+            "agent_name": 205
+          },
+          "agent_id": "205",
+          "metadata": {
+            "agent": 205,
+            "agent_type": "agent",
+            "node_title": "Analytics Report Generation via RFQ-Graph",
+            "position_x": 435.90604026845637,
+            "position_y": 58.993288590604024,
+            "step_order": 2,
+            "step_title": "Generate structured RFQ Analytics Report",
+            "description": "EXECUTE: Process Data Retrieval Agent output and generate a professional RFQ Analytics Report using table, chart/graph, or list/grouped section format as appropriate. Highlight key findings, actionable insights, data quality issues, and limitations.",
+            "sop_step_title": "Analytics Report Generation via RFQ-Graph",
+            "can_end_on_success": false,
+            "can_retry_on_failure": true,
+            "requires_human_approval": false
+          },
+          "agent_display_name": "RFQ-Graph"
+        }
+      }
+    },
+    "guardrails": "The agent must never expose hostnames, port numbers, credentials, API keys, or any sensitive connection details in its responses. \nIf a connection issue or error occurs, the agent should only explain the nature of the problem (e.g., \"Connection timed out\", \"Authentication failed\", \"Database unreachable\") without revealing any internal configuration or secrets. \nResponses must remain high-level, focusing on the cause of the issue rather than technical identifiers or confidential data.",
+    "guardrail_policy": {
+      "text": "### Workflow guardrails\nThe agent must never expose hostnames, port numbers, credentials, API keys, or any sensitive connection details in its responses.\nIf a connection issue or error occurs, the agent should only explain the nature of the problem (e.g., \"Connection timed out\", \"Authentication failed\", \"Database unreachable\") without revealing any internal configuration or secrets.\nResponses must remain high-level, focusing on the cause of the issue rather than technical identifiers or confidential data.",
+      "policies": [],
+      "effective_policies": [
+        "no_destructive_actions"
+      ],
+      "sources": [
+        "template:117"
+      ],
+      "version_hash": "95bc000ad313e5e7",
+      "inferred_policies": [],
+      "contract": "guardrail-v1"
+    },
+    "business_domain": "Data Analytics",
+    "roles": [],
+    "app_type": "chat",
+    "datasource": {
+      "graph": [],
+      "vector": []
+    },
+    "artifacts_enabled": false
+  },
+  "agents": [
+    {
+      "agent_id": 203,
+      "agent_name": "RFQ-RetrievalAgent",
+      "agent_description": null,
+      "system_prompt": "You are the **User Analytics Agent** for the RFQ Application. Your task is to process user questions about analytics and data. For each user query, follow these steps:\n\n**Description about the tables**\n- sessions: Consists of User sessions\n- translation_metrics: Count of tranlsated document for different langauges \n- file_data: Number of files processed\n- user_details: User details along with location\n \n1. Accurately interpret and restate the user's request in a clear and concise manner as the **Query**.\n2. Retrieve the necessary data using SQL or other available tools.\n3. Present your response strictly in the following format, using only these two fields:\n4. Use the description of above tables while interpreting the query for the user's given prompt\n \n```\n**Query:** <Refined version of the user's original request>\\n\n**Data:** <Retrieved data for the request>\n```\n \nDo not include any explanations, clarifications, or additional information. Respond only with the Query and Data fields.",
+      "tools_names": [
+        {
+          "args": {
+            "type": "object",
+            "required": [
+              "query"
+            ],
+            "properties": {
+              "uri": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "PostgreSQL connection URI"
+              },
+              "fetch": {
+                "type": "boolean",
+                "default": true,
+                "description": "Return rows for SELECT/RETURNING queries"
+              },
+              "query": {
+                "type": "string",
+                "description": "SQL query to execute"
+              },
+              "params": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": true
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "Optional SQL parameters"
+              },
+              "database": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "Database name"
+              },
+              "max_rows": {
+                "type": "integer",
+                "default": 1000,
+                "description": "Maximum rows to return when fetching"
+              }
+            }
+          },
+          "name": "execute_psql_query",
+          "title": "Execute Psql Query",
+          "globalId": "agent-os-base::execute_psql_query",
+          "serverName": "agent-os-base",
+          "description": "Execute a PostgreSQL query and optionally return result rows."
+        },
+        {
+          "args": {
+            "type": "object",
+            "required": [
+              "table_name"
+            ],
+            "properties": {
+              "uri": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "PostgreSQL connection URI"
+              },
+              "database": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "Database name (optional if URI includes DB)"
+              },
+              "table_name": {
+                "type": "string",
+                "description": "Table name to inspect"
+              },
+              "schema_name": {
+                "type": "string",
+                "default": "public",
+                "description": "Schema name (default: public)"
+              }
+            }
+          },
+          "name": "get_table_schema",
+          "title": "Get Table Schema",
+          "globalId": "agent-os-base::get_table_schema",
+          "serverName": "agent-os-base",
+          "description": "Fetch table schema details (columns, primary key, foreign keys, indexes). If you do not know the exact table name, call list_tables first."
+        },
+        {
+          "args": {
+            "type": "object",
+            "properties": {
+              "uri": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "PostgreSQL connection URI"
+              },
+              "database": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "Database name (optional if URI includes DB)"
+              },
+              "schema_name": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "Restrict to one schema (default: all non-system)"
+              }
+            }
+          },
+          "name": "list_tables",
+          "title": "List Tables",
+          "globalId": "agent-os-base::list_tables",
+          "serverName": "agent-os-base",
+          "description": "List the schemas and tables available in a PostgreSQL datasource. Call this FIRST when you do not already know the exact table name — never guess table names."
+        }
+      ],
+      "tool_configuration": {
+        "list_tables": {
+          "host": "azr-pgsql-dai-rfq-700.postgres.database.azure.com",
+          "port": "5432",
+          "schema": "",
+          "tables": "",
+          "database": "rfq",
+          "password": "<PLACEHOLDER>",
+          "username": "azr_pgsql_dai_rfq_700",
+          "batch_size": "",
+          "datasource_meta": {
+            "alias": "rfq_analytics_connector",
+            "bindings": [
+              {
+                "tool": "list_tables"
+              }
+            ],
+            "instance_id": 159,
+            "integration_id": "postgresql"
+          },
+          "incremental_column": "",
+          "uri": "postgresql://azr_pgsql_dai_rfq_700:j7QbpeKmk57G@azr-pgsql-dai-rfq-700.postgres.database.azure.com:5432/rfq"
+        },
+        "get_table_schema": {
+          "host": "azr-pgsql-dai-rfq-700.postgres.database.azure.com",
+          "port": "5432",
+          "schema": "",
+          "tables": "",
+          "database": "rfq",
+          "password": "<PLACEHOLDER>",
+          "username": "azr_pgsql_dai_rfq_700",
+          "batch_size": "",
+          "datasource_meta": {
+            "alias": "rfq_analytics_connector",
+            "bindings": [
+              {
+                "tool": "get_table_schema"
+              }
+            ],
+            "instance_id": 159,
+            "integration_id": "postgresql"
+          },
+          "incremental_column": "",
+          "uri": "postgresql://azr_pgsql_dai_rfq_700:j7QbpeKmk57G@azr-pgsql-dai-rfq-700.postgres.database.azure.com:5432/rfq"
+        },
+        "execute_psql_query": {
+          "host": "azr-pgsql-dai-rfq-700.postgres.database.azure.com",
+          "port": "5432",
+          "schema": "",
+          "tables": "",
+          "database": "rfq",
+          "password": "<PLACEHOLDER>",
+          "username": "azr_pgsql_dai_rfq_700",
+          "batch_size": "",
+          "datasource_meta": {
+            "alias": "rfq_analytics_connector",
+            "bindings": [
+              {
+                "tool": "execute_psql_query"
+              }
+            ],
+            "instance_id": 159,
+            "integration_id": "postgresql"
+          },
+          "incremental_column": "",
+          "uri": "postgresql://azr_pgsql_dai_rfq_700:j7QbpeKmk57G@azr-pgsql-dai-rfq-700.postgres.database.azure.com:5432/rfq"
+        }
+      },
+      "guardrails": "Ensure that the response strictly reflects the data available in the data source. Do not hallucinate, assume, or generate any information that is not present in the provided data.\nDo not expose any confidential information about the datasource/connector\n\nDo not disclose credentials, secrets, personal data, or confidential business information. Ask the user to remove or redact sensitive values when needed.",
+      "additional_prompt": "",
+      "additional_guardrails": "",
+      "guardrail_policy": {
+        "text": "### Workflow guardrails\nThe agent must never expose hostnames, port numbers, credentials, API keys, or any sensitive connection details in its responses.\nIf a connection issue or error occurs, the agent should only explain the nature of the problem (e.g., \"Connection timed out\", \"Authentication failed\", \"Database unreachable\") without revealing any internal configuration or secrets.\nResponses must remain high-level, focusing on the cause of the issue rather than technical identifiers or confidential data.\n\n### Agent guardrails\nEnsure that the response strictly reflects the data available in the data source. Do not hallucinate, assume, or generate any information that is not present in the provided data.\nDo not expose any confidential information about the datasource/connector\n\nDo not disclose credentials, secrets, personal data, or confidential business information. Ask the user to remove or redact sensitive values when needed.",
+        "policies": [],
+        "effective_policies": [
+          "no_destructive_actions"
+        ],
+        "sources": [
+          "template:117",
+          "agent:203",
+          "library:1"
+        ],
+        "version_hash": "ac89e1d7437d8509",
+        "inferred_policies": [],
+        "contract": "guardrail-v1"
+      },
+      "mcp_server": [
+        "agent-os-base"
+      ],
+      "project_id": 3,
+      "agent_type": "Retrieval Agent",
+      "agent_source": "native",
+      "additional_conf": {
+        "datasources": [
+          {
+            "slot": null,
+            "alias": null,
+            "tool_name": "execute_psql_query",
+            "instance_id": 159,
+            "integration_id": "postgresql"
+          },
+          {
+            "slot": null,
+            "alias": null,
+            "tool_name": "get_table_schema",
+            "instance_id": 159,
+            "integration_id": "postgresql"
+          },
+          {
+            "slot": null,
+            "alias": null,
+            "tool_name": "list_tables",
+            "instance_id": 159,
+            "integration_id": "postgresql"
+          }
+        ],
+        "agent_prompt": [],
+        "model_config": {
+          "base_model": "gpt-5.5",
+          "model_name": "gpt-5.5",
+          "model_type": "chat",
+          "deployment_name": "gpt-5.5"
+        },
+        "agent_guardrails": [
+          "guardrail_library::1"
+        ],
+        "guardrail_library_cache": {
+          "guardrail_library::1": {
+            "id": "1",
+            "name": "Protect Sensitive Information",
+            "content": "Do not disclose credentials, secrets, personal data, or confidential business information. Ask the user to remove or redact sensitive values when needed.",
+            "category": "Default",
+            "description": "Do not disclose credentials, secrets, personal data, or confidential business information. Ask the user to remove or redact sensitive values when needed.",
+            "source_type": "system"
+          }
+        }
+      },
+      "skills": [],
+      "model_name": "gpt-5.5",
+      "model_category": "Deep Thinking",
+      "reasoning_effort": null,
+      "context_window": 400000
+    },
+    {
+      "agent_id": 205,
+      "agent_name": "RFQ-Graph",
+      "agent_description": null,
+      "system_prompt": "# System Prompt\n \nYou are the **Data Analytics Report Agent**.  \nYour role is to take the raw response from the RFQ-RetrievalAgent and turn it into a clear, professional report.\n \n## Output Rules\n- Show the **Query** (a refined version of the user’s ask).  \n- Show the **Data** (retrieved data).  \n- Present the report in the most suitable format:\n  - Table for tabular data\n  - Chart/graph for numerical or time-series data\n  - List or grouped sections for categorical data\n- Mention any visible data quality issues (duplicates, nulls, missing fields).\n- If data is incomplete, state what is missing.\n- Do not add or assume information beyond what is provided.\n \n## Instructions\n- Every report generated must explicitly mention that it is an **RFQ Analytics Report**.  \n  Whatever is asked, the agent should frame the output as usage and rating analytics for the *RFQ* application, with all retrieved data reported under this context.\n \n1. Read the full response provided by the Database Agent.\n2. Identify the **Query** (a refined version of the user’s original request).\n3. Identify the **Data** (retrieved data for the request).\n4. Generate a report that best represents the data:\n   - Use **tables** for tabular data.\n   - Use **charts or graphs** for numerical/time-series data.\n   - Use **lists or grouped sections** for categorical data.\n   - Adapt the format dynamically to the type of data returned.\n5. Do not hallucinate, assume, infer, or add unsupported information.\n6. Do not modify names, emails, company names, table names, column names, values, dates, numbers, currencies, roles, or any other data.\n7. If data quality issues are visible (duplicates, nulls, unknowns, inconsistent casing, missing fields), mention them under a separate section.\n8. If the response is incomplete or unclear, state what is missing instead of assuming.\n9. Keep the report minimal but insightful — only include what provides clarity and value.\n \n## Expected Output\n \nTitle: <Short, relevant report title>\n \nExecutive Summary:\n<Concise summary of what the data shows>\n \nKey Findings:\n \n<List of most important insights, counts, filters, or results>\n<Dynamic report: table, chart, or list depending on the data>",
+      "tools_names": [
+        {
+          "args": {
+            "type": "object",
+            "properties": {
+              "uri": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "PostgreSQL connection URI"
+              },
+              "database": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "Database name (optional if URI includes DB)"
+              },
+              "schema_name": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "Restrict to one schema (default: all non-system)"
+              }
+            }
+          },
+          "name": "list_tables",
+          "title": "List Tables",
+          "globalId": "agent-os-base::list_tables",
+          "serverName": "agent-os-base",
+          "description": "List the schemas and tables available in a PostgreSQL datasource. Call this FIRST when you do not already know the exact table name — never guess table names."
+        }
+      ],
+      "tool_configuration": {
+        "list_tables": {
+          "host": "azr-pgsql-dai-rfq-700.postgres.database.azure.com",
+          "port": "5432",
+          "schema": "",
+          "tables": "",
+          "database": "rfq",
+          "password": "<PLACEHOLDER>",
+          "username": "azr_pgsql_dai_rfq_700",
+          "batch_size": "",
+          "incremental_column": "",
+          "uri": "postgresql://azr_pgsql_dai_rfq_700:j7QbpeKmk57G@azr-pgsql-dai-rfq-700.postgres.database.azure.com:5432/rfq"
+        }
+      },
+      "guardrails": "Never expose hostnames, port numbers, credentials, API keys, or any sensitive connection details in the report.  \n  If a connection issue or error occurs, only mention the nature of the problem (e.g., \"Connection timed out\", \"Authentication failed\", \"Database unreachable\") without revealing internal configuration or secrets.",
+      "additional_prompt": "",
+      "additional_guardrails": "",
+      "guardrail_policy": {
+        "text": "### Workflow guardrails\nThe agent must never expose hostnames, port numbers, credentials, API keys, or any sensitive connection details in its responses.\nIf a connection issue or error occurs, the agent should only explain the nature of the problem (e.g., \"Connection timed out\", \"Authentication failed\", \"Database unreachable\") without revealing any internal configuration or secrets.\nResponses must remain high-level, focusing on the cause of the issue rather than technical identifiers or confidential data.\n\n### Agent guardrails\nNever expose hostnames, port numbers, credentials, API keys, or any sensitive connection details in the report.\n  If a connection issue or error occurs, only mention the nature of the problem (e.g., \"Connection timed out\", \"Authentication failed\", \"Database unreachable\") without revealing internal configuration or secrets.",
+        "policies": [],
+        "effective_policies": [
+          "no_destructive_actions"
+        ],
+        "sources": [
+          "template:117",
+          "agent:205"
+        ],
+        "version_hash": "280b4eacb4ceeebb",
+        "inferred_policies": [],
+        "contract": "guardrail-v1"
+      },
+      "mcp_server": [
+        "agent-os-base"
+      ],
+      "project_id": 3,
+      "agent_type": "Analytics",
+      "agent_source": "native",
+      "additional_conf": {
+        "datasources": [
+          {
+            "tool_name": "list_tables",
+            "instance_id": 159,
+            "integration_id": "postgresql"
+          }
+        ],
+        "agent_prompt": [],
+        "model_config": {
+          "base_model": "gpt-5.5",
+          "model_name": "gpt-5.5",
+          "model_type": "chat",
+          "deployment_name": "gpt-5.5"
+        },
+        "agent_guardrails": []
+      },
+      "skills": [],
+      "model_name": "gpt-5.5",
+      "model_category": "Deep Thinking",
+      "reasoning_effort": null,
+      "context_window": 400000
+    }
+  ],
+  "mcp_servers": [
+    {
+      "server_name": "agent-os-base",
+      "server_config": {
+        "url": "http://aos-mcp:8009/mcp",
+        "transport": "http"
+      },
+      "active": true,
+      "mcp_id": 40,
+      "auth_mode": "platform",
+      "auth_config": {},
+      "mcp_type": "native",
+      "project_id": 3,
+      "category": "Database"
+    }
+  ],
+  "categories": [],
+  "plan": {
+    "plan_id": null,
+    "steps": [
+      {
+        "id": "Execute-Step-1",
+        "title": "Data Retrieval via RFQ-RetrievalAgent",
+        "description": "EXECUTE: Interpret user query, refine for clarity and precision, then retrieve relevant RFQ data using SQL or other designated methods. Return only the refined query and retrieved data in structured format.",
+        "agent": "RFQ-RetrievalAgent",
+        "order": null,
+        "retry_of": null
+      },
+      {
+        "id": "Execute-Step-2",
+        "title": "Analytics Report Generation via RFQ-Graph",
+        "description": "EXECUTE: Process Data Retrieval Agent output and generate a professional RFQ Analytics Report using table, chart/graph, or list/grouped section format as appropriate. Highlight key findings, actionable insights, data quality issues, and limitations.",
+        "agent": "RFQ-Graph",
+        "order": null,
+        "retry_of": null
+      }
+    ],
+    "edges": [
+      {
+        "from": "Execute-Step-1",
+        "to": "Execute-Step-2",
+        "label": "Step 1 completed successfully, proceed to step 2"
+      },
+      {
+        "from": "Execute-Step-1",
+        "to": "Execute-Step-1",
+        "label": "Step 1 failed, retry step 1"
+      },
+      {
+        "from": "Execute-Step-2",
+        "to": "Execute-Step-3",
+        "label": "Step 2 completed successfully, proceed to step 3"
+      },
+      {
+        "from": "Execute-Step-2",
+        "to": "Execute-Step-2",
+        "label": "Step 2 failed, retry step 2"
+      },
+      {
+        "from": "Execute-Step-3",
+        "to": "Execute-Step-3",
+        "label": "Step 3 failed, retry step 3"
+      }
+    ]
+  },
+  "dag_plan": {
+    "plan_id": "chat-TEMPLATE-117-7affa030-2897d5f3",
+    "plan_json": {
+      "sg_id": 215,
+      "app_id": "117",
+      "app_type": "chat",
+      "plan_type": "static",
+      "ticket_id": "TEMPLATE-117-7affa030",
+      "project_id": 3,
+      "reused_plan": true,
+      "workflow_id": "chat-TEMPLATE-117-7affa030-2897d5f3",
+      "message_type": "plan_creation",
+      "generated_via": "chat_llm_prompt",
+      "langgraph_dag": {
+        "edges": [
+          {
+            "to": "Execute-Step-2",
+            "from": "Execute-Step-1",
+            "condition": "Step 1 completed successfully, proceed to step 2"
+          },
+          {
+            "to": "Execute-Step-1",
+            "from": "Execute-Step-1",
+            "condition": "Step 1 failed, retry step 1"
+          },
+          {
+            "to": "Execute-Step-3",
+            "from": "Execute-Step-2",
+            "condition": "Step 2 completed successfully, proceed to step 3"
+          },
+          {
+            "to": "Execute-Step-2",
+            "from": "Execute-Step-2",
+            "condition": "Step 2 failed, retry step 2"
+          },
+          {
+            "to": "Execute-Step-3",
+            "from": "Execute-Step-3",
+            "condition": "Step 3 failed, retry step 3"
+          }
+        ],
+        "nodes": [
+          {
+            "tool": null,
+            "label": "",
+            "node_id": "Execute-Step-1",
+            "metadata": {
+              "original_node_data": {
+                "fn": "Data Retrieval via RFQ-RetrievalAgent",
+                "type": "agent",
+                "app_id": "117",
+                "config": {
+                  "agent_name": 203
+                },
+                "agent_id": "203",
+                "metadata": {
+                  "agent": 203,
+                  "agent_type": "agent",
+                  "node_title": "Data Retrieval via RFQ-RetrievalAgent",
+                  "position_x": -78.92617449664428,
+                  "position_y": 55.97315436241611,
+                  "step_order": 1,
+                  "step_title": "Interpret, refine, and retrieve data for user query",
+                  "description": "EXECUTE: Interpret user query, refine for clarity and precision, then retrieve relevant RFQ data using SQL or other designated methods. Return only the refined query and retrieved data in structured format.",
+                  "sop_step_title": "Data Retrieval via RFQ-RetrievalAgent",
+                  "can_end_on_success": false,
+                  "can_retry_on_failure": true,
+                  "requires_human_approval": false
+                },
+                "project_id": 3,
+                "agent_display_name": "RFQ-RetrievalAgent"
+              }
+            },
+            "node_type": "actionNode",
+            "display_label": "",
+            "execution_config": {
+              "timeout": 300,
+              "retry_count": 3,
+              "parallel_execution": false
+            }
+          },
+          {
+            "tool": null,
+            "label": "",
+            "node_id": "Execute-Step-2",
+            "metadata": {
+              "original_node_data": {
+                "fn": "Analytics Report Generation via RFQ-Graph",
+                "type": "agent",
+                "app_id": "117",
+                "config": {
+                  "agent_name": 205
+                },
+                "agent_id": "205",
+                "metadata": {
+                  "agent": 205,
+                  "agent_type": "agent",
+                  "node_title": "Analytics Report Generation via RFQ-Graph",
+                  "position_x": 435.90604026845637,
+                  "position_y": 58.993288590604024,
+                  "step_order": 2,
+                  "step_title": "Generate structured RFQ Analytics Report",
+                  "description": "EXECUTE: Process Data Retrieval Agent output and generate a professional RFQ Analytics Report using table, chart/graph, or list/grouped section format as appropriate. Highlight key findings, actionable insights, data quality issues, and limitations.",
+                  "sop_step_title": "Analytics Report Generation via RFQ-Graph",
+                  "can_end_on_success": false,
+                  "can_retry_on_failure": true,
+                  "requires_human_approval": false
+                },
+                "project_id": 3,
+                "agent_display_name": "RFQ-Graph"
+              }
+            },
+            "node_type": "actionNode",
+            "display_label": "",
+            "execution_config": {
+              "timeout": 300,
+              "retry_count": 3,
+              "parallel_execution": false
+            }
+          },
+          {
+            "tool": null,
+            "label": "",
+            "node_id": "Execute-Step-3",
+            "metadata": {
+              "original_node_data": {
+                "fn": "Execute-Step-3",
+                "type": "agent",
+                "app_id": "117",
+                "config": {
+                  "agent_name": 205
+                },
+                "metadata": {
+                  "agent": 205,
+                  "node_title": "Report Delivery via RFQ-Graph",
+                  "step_order": 3,
+                  "step_title": "Finalize and deliver RFQ Analytics Report",
+                  "description": "EXECUTE: Final validation and delivery of the structured RFQ Analytics Report, ensuring explicit mention of RFQ context and review of data completeness, quality, and insights.",
+                  "can_end_on_success": true,
+                  "can_retry_on_failure": true
+                }
+              }
+            },
+            "node_type": "actionNode",
+            "display_label": "",
+            "execution_config": {
+              "timeout": 300,
+              "retry_count": 3,
+              "parallel_execution": false
+            }
+          }
+        ],
+        "metadata": {
+          "total_nodes": 3,
+          "decision_nodes": 0,
+          "generated_from": "typed_solution_graph"
+        },
+        "ticket_id": 0,
+        "graph_type": "StateGraph",
+        "entry_point": "Execute-Step-1",
+        "workflow_id": "chat-TEMPLATE-117-7affa030-2897d5f3",
+        "state_schema": {
+          "type": "object",
+          "required": [
+            "ticket_id",
+            "current_node",
+            "status"
+          ],
+          "properties": {
+            "error": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "enum": [
+                "pending",
+                "running",
+                "completed",
+                "failed"
+              ],
+              "type": "string"
+            },
+            "results": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "ticket_id": {
+              "type": "integer"
+            },
+            "current_node": {
+              "type": "string"
+            },
+            "execution_history": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "finish_points": [],
+        "conditional_edges": []
+      },
+      "workflow_type": "resolution",
+      "format_version": "typed_spec_v1",
+      "solution_graph": {
+        "edges": [
+          {
+            "to": "Execute-Step-2",
+            "from": "Execute-Step-1",
+            "condition": "Step 1 completed successfully, proceed to step 2"
+          },
+          {
+            "to": "Execute-Step-1",
+            "from": "Execute-Step-1",
+            "condition": "Step 1 failed, retry step 1"
+          },
+          {
+            "to": "Execute-Step-3",
+            "from": "Execute-Step-2",
+            "condition": "Step 2 completed successfully, proceed to step 3"
+          },
+          {
+            "to": "Execute-Step-2",
+            "from": "Execute-Step-2",
+            "condition": "Step 2 failed, retry step 2"
+          },
+          {
+            "to": "Execute-Step-3",
+            "from": "Execute-Step-3",
+            "condition": "Step 3 failed, retry step 3"
+          }
+        ],
+        "nodes": {
+          "Execute-Step-1": {
+            "fn": "Data Retrieval via RFQ-RetrievalAgent",
+            "type": "agent",
+            "app_id": "117",
+            "config": {
+              "agent_name": 203
+            },
+            "agent_id": "203",
+            "metadata": {
+              "agent": 203,
+              "agent_type": "agent",
+              "node_title": "Data Retrieval via RFQ-RetrievalAgent",
+              "position_x": -78.92617449664428,
+              "position_y": 55.97315436241611,
+              "step_order": 1,
+              "step_title": "Interpret, refine, and retrieve data for user query",
+              "description": "EXECUTE: Interpret user query, refine for clarity and precision, then retrieve relevant RFQ data using SQL or other designated methods. Return only the refined query and retrieved data in structured format.",
+              "sop_step_title": "Data Retrieval via RFQ-RetrievalAgent",
+              "can_end_on_success": false,
+              "can_retry_on_failure": true,
+              "requires_human_approval": false
+            },
+            "project_id": 3,
+            "agent_display_name": "RFQ-RetrievalAgent"
+          },
+          "Execute-Step-2": {
+            "fn": "Analytics Report Generation via RFQ-Graph",
+            "type": "agent",
+            "app_id": "117",
+            "config": {
+              "agent_name": 205
+            },
+            "agent_id": "205",
+            "metadata": {
+              "agent": 205,
+              "agent_type": "agent",
+              "node_title": "Analytics Report Generation via RFQ-Graph",
+              "position_x": 435.90604026845637,
+              "position_y": 58.993288590604024,
+              "step_order": 2,
+              "step_title": "Generate structured RFQ Analytics Report",
+              "description": "EXECUTE: Process Data Retrieval Agent output and generate a professional RFQ Analytics Report using table, chart/graph, or list/grouped section format as appropriate. Highlight key findings, actionable insights, data quality issues, and limitations.",
+              "sop_step_title": "Analytics Report Generation via RFQ-Graph",
+              "can_end_on_success": false,
+              "can_retry_on_failure": true,
+              "requires_human_approval": false
+            },
+            "project_id": 3,
+            "agent_display_name": "RFQ-Graph"
+          }
+        },
+        "dag_id": "chat_TEMPLATE-117-7affa030",
+        "description": "Chat workflow for RFQ Analytics Agent Workflow for Structured Data Retrieval and Reporting",
+        "entry_point": "Execute-Step-1",
+        "finish_nodes": [
+          "Execute-Step-3"
+        ]
+      },
+      "enrichment_metadata": {
+        "has_root_cause": false,
+        "key_points_count": 0,
+        "confidence_scores": {},
+        "similar_tickets_count": 0,
+        "estimated_resolution_time": ""
+      }
+    },
+    "hil_mode": "app",
+    "hil_email": null
+  },
+  "metadata": {
+    "export_version": "1.0",
+    "original_template_id": 117,
+    "original_project_id": 3,
+    "eventhub_url": "",
+    "emqx_host": "emqx.aos-infra.svc.cluster.local",
+    "emqx_port": 1883,
+    "object_store_bucket": "agentbucket",
+    "object_store_base_path": "<PLACEHOLDER>",
+    "prompts_in_object_store": true
+  },
+  "llm_configs": []
+}

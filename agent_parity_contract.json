@@ -1,0 +1,95 @@
+{
+  "contract_version": 1,
+  "about": "Runtime profile every AgentOS surface must build an agent with. One identical copy lives in agentbuilder-be, in the standalone app template and in execution-engine; a test in each computes the profile from the code that actually runs and compares it with this file. Change this file in all copies in the same change, or the tests fail.",
+  "profile": {
+    "model_call_limit": 75,
+    "tool_retry": {
+      "max_retries": 2,
+      "retry_on": "transport_errors_only"
+    },
+    "circuit_breaker": {
+      "identical_failures": 3,
+      "reads_block_content": true
+    },
+    "tool_error_source": "mcp_is_error_and_message_status",
+    "tool_schema": "full_json_schema",
+    "tool_result_store": {
+      "enabled": true,
+      "clamp_chars": 40000,
+      "preview_chars": 12000,
+      "reader_tool": "read_tool_output"
+    },
+    "reasoning_effort": {
+      "deep_tier": "high",
+      "other": "BASIC_TIER_REASONING_EFFORT or medium"
+    },
+    "max_output_tokens": "<PLACEHOLDER>",
+    "summarize_trigger": "0.8 * (context_window - reserved_output_tokens)",
+    "gateway_retry": "multiplexer",
+    "skills": true,
+    "memory_recall_tool": true,
+    "context_guard": {
+      "enabled": true,
+      "replaces_library_summarizer": true,
+      "threshold_share": 0.8,
+      "summary_keep_tail": 4,
+      "window": "routed_model",
+      "ending": "error_path"
+    }
+  },
+  "declared_differences": {
+    "chat": {},
+    "workflow_member": {},
+    "standalone": {},
+    "event_step": {
+      "memory_recall_tool": false,
+      "tool_result_store": {
+        "enabled": true,
+        "clamp_chars": 100000,
+        "preview_chars": 40000,
+        "reader_tool": "read_tool_output"
+      },
+      "context_guard": {
+        "enabled": true,
+        "replaces_library_summarizer": true,
+        "threshold_share": 0.8,
+        "summary_keep_tail": 4,
+        "window": "routed_model",
+        "ending": "engine_stop:context_limit"
+      }
+    }
+  },
+  "harness_flag_gaps": {
+    "about": "ITMLEDSI-9261 harness flags not honoured on every surface (documented, not computed; review of 2026-12-16).",
+    "event_step_not_ported": [
+      "workspace_offload",
+      "checkpoint_compaction",
+      "batched_context_clearing",
+      "honest_result_pointers",
+      "delegate",
+      "agent_tasks",
+      "task_steps",
+      "multi_task_warning",
+      "frozen_tool_set",
+      "build_cache",
+      "agent_ask_user",
+      "plain_text_reply",
+      "todos_multi_step_only",
+      "todo_blocked_marks_completed",
+      "nudge_no_escape_line"
+    ],
+    "event_step_declared_data": "the engine runs no tasks; it reads the agent's done_checks (done_checks.node_checks), and its tasks' done_checks only to switch the gate on (done_checks.declared_any). Checks stored under the derivation record (additional_conf.derived present) are never run, in agent chat, a workflow, a standalone app or an engine step (ITMLEDSI-9261 follow-up T1: no check is derived; one rule, harness_flags.without_derived_checks on the platform and in the template, done_checks.without_derived_checks in the engine), number and grounding unchanged. Hand-declared checks run in a step, where an evidence check sees only that step's own turn. done_check_gate is on in a step through the flag (TOKEN_OPT_DONE_CHECK_GATE=true, token_opt, harness_defaults) or hand-declared checks (the agent's or a task's) on a stamped agent",
+    "workflow_supervisor_env_only": [
+      "supervisor_addon_once",
+      "drop_agent_calling_addon",
+      "core_v2_drop_approval_line",
+      "supervisor_envelope_no_timing",
+      "supervisor_todo_description",
+      "todo_blocked_marks_completed",
+      "notes_as_tool_results",
+      "nudge_no_escape_line",
+      "forced_final_step",
+      "core_protocol_v3"
+    ]
+  }
+}
